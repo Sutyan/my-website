@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>第五人格暗号機配置丸わかりサイト</title>
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --text:#e7eefc;
+      --muted:#a8b3cc;
+      --accent:#5aa7ff;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 14px 40px rgba(0,0,0,.45);
+      --radius:16px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(90,167,255,.18), transparent 60%),
+                  radial-gradient(900px 700px at 90% 20%, rgba(102,227,161,.12), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    header{
+      padding:28px 18px 10px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      padding:22px 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:22px;
+      box-shadow: var(--shadow);
+    }
+    h1{
+      margin:0;
+      font-size:22px;
+      letter-spacing:.02em;
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 18px 40px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:14px;
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    a.card{
+      display:block;
+      text-decoration:none;
+      color:inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:16px 14px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.32);
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    a.card:hover{
+      transform: translateY(-2px);
+      border-color: rgba(90,167,255,.45);
+      background: linear-gradient(180deg, rgba(90,167,255,.10), rgba(255,255,255,.02));
+    }
+    .mapname{
+      font-size:16px;
+      font-weight:700;
+      margin:0 0 6px;
+    }
+    .meta{
+      margin:0;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.6;
+    }
+    footer{
+      max-width:1100px;
+      margin:0 auto;
+      padding:0 18px 26px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      background: rgba(255,255,255,.06);
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>第五人格暗号機配置丸わかりサイト</h1>
+      <p class="sub">
+        マップ名をクリックすると、対応する暗号機配置チェックページに移動します。<br>
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <a class="card" href="index_kouzyo.html"><p class="mapname">軍需工場</p></a>
+      <a class="card" href="index_kyokai.html"><p class="mapname">赤の教会</p></a>
+      <a class="card" href="index_seishin.html"><p class="mapname">聖心病院</p></a>
+      <a class="card" href="index_kokei.html"><p class="mapname">湖景村</p></a>
+      <a class="card" href="index_kouen.html"><p class="mapname">月の河公園</p></a>
+      <a class="card" href="index_reo.html"><p class="mapname">レオの思い出</p></a>
+      <a class="card" href="index_eimin.html"><p class="mapname">永眠町</p></a>
+      <a class="card" href="index_tyuka.html"><p class="mapname">中華街</p></a>
+      <a class="card" href="index_tumi.html"><p class="mapname">罪の森</p></a>
+    </div>
+  </main>
+
+
+</body>
+</html>

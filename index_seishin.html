@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>第五人格 聖心病院 暗号機配置</title>
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --panel:#121a2a;
+      --text:#e7eefc;
+      --muted:#a8b3cc;
+      --border:rgba(255,255,255,.12);
+      --radius:14px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    header{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    }
+    header h1{ margin:0; font-size:16px; }
+    header p{ margin:6px 0 0; font-size:12px; color:var(--muted); }
+
+    .wrap{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:14px;
+      padding:14px;
+    }
+    @media (max-width: 980px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .card .hd .title{ font-size:13px; }
+    .card .hd .sub{ font-size:12px; color:var(--muted); }
+
+    .map{
+      position:relative;
+      width:100%;
+      aspect-ratio: 730 / 694;
+      background:#000;
+      user-select:none;
+    }
+    .map img.base{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      -webkit-user-drag:none;
+      user-select:none;
+      pointer-events:none;
+    }
+
+    .cipher{
+      position:absolute;
+      width:60px;
+      height:63px;
+      transform:translate(-50%,-50%);
+      cursor:pointer;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
+    }
+    .cipher img{
+      width:100%;
+      height:100%;
+      display:block;
+      pointer-events:none;
+    }
+    .cipher.none::after{
+      content:"×";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:#ff3b3b;
+      text-shadow:0 1px 0 rgba(0,0,0,.75);
+      font-size:40px;
+      line-height:1;
+      pointer-events:none;
+    }
+
+    .poi{
+      position:absolute;
+      transform:translate(-50%,-50%);
+      cursor:pointer;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
+    }
+    .poi img{
+      display:block;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+    }
+    .poi.hatch{ width:46px; height:46px; }
+    .poi.basement{ width:110px; height:20px; }
+
+    .poi.x::after{
+      content:"×";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:#ff3b3b;
+      text-shadow:0 1px 0 rgba(0,0,0,.75);
+      font-size:40px;
+      line-height:1;
+      pointer-events:none;
+    }
+    .poi.circle::after{
+      content:"○";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:#66e3a1;
+      text-shadow:0 1px 0 rgba(0,0,0,.75);
+      font-size:40px;
+      line-height:1;
+      pointer-events:none;
+    }
+
+    .results{
+      padding:12px;
+      display:grid;
+      gap:10px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap:10px;
+      align-items:start;
+    }
+    .thumb{
+      border:1px solid var(--border);
+      border-radius:12px;
+      overflow:hidden;
+      background:#000;
+    }
+    .thumb .cap{
+      padding:8px 10px;
+      font-size:12px;
+      color:var(--muted);
+      border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .thumb .cap .right{ font-size:12px; color:var(--muted); }
+    .thumb .imgwrap{
+      position:relative;
+      width:100%;
+      aspect-ratio: 730 / 694;
+      background:#000;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .thumb .imgwrap img.base{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      pointer-events:none;
+      user-select:none;
+      -webkit-user-drag:none;
+    }
+
+    .cipher.small{ cursor:default; filter: drop-shadow(0 5px 12px rgba(0,0,0,.40)); }
+    .thumb .cipher{ width:40px; height:42px; }
+    .thumb .cipher.none::after{ font-size:28px; }
+    .thumb .poi.hatch{ width:34px; height:34px; }
+    .thumb .poi.basement{ width:82px; height:14px; }
+    .thumb .poi.x::after, .thumb .poi.circle::after{ font-size:26px; }
+
+    .thumb .note{
+      padding:10px 12px;
+      font-size:12px;
+      color:var(--muted);
+      border-top:1px solid var(--border);
+      line-height:1.6;
+    }
+
+    .menu{
+      position:fixed;
+      z-index:9999;
+      background:rgba(18,26,42,.98);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px;
+      min-width:220px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.55);
+    }
+    .menu .label{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:8px;
+      line-height:1.4;
+    }
+    .menu .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:8px;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .btn:hover{ background:rgba(255,255,255,.10); }
+    .btn.primary{ border-color:rgba(58,160,255,.55); }
+    .btn.ok{ border-color:rgba(180,180,180,.55); }
+    .btn.danger{ border-color:rgba(255,59,59,.55); }
+    .btn.good{ border-color:rgba(102,227,161,.55); }
+    .btn.warn{ border-color:rgba(255,212,0,.70); }
+    .btn.ghost{ color:var(--muted); }
+
+    .hint{
+      padding:12px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.7;
+      border-top:1px solid var(--border);
+    }
+    code.k{
+      background:rgba(255,255,255,.06);
+      padding:.05em .35em;
+      border-radius:6px;
+      border:1px solid rgba(255,255,255,.10);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>聖心病院：暗号機配置</h1>
+    <p>暗号機/ハッチ/地下室をクリック → 状態選択 → 右側に第1組〜第5組の候補を表示</p>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="hd">
+        <div>
+          <div class="title">全配置</div>
+          <div class="sub" id="constraintSummary">条件: なし</div>
+        </div>
+        <div class="sub" id="matchSummary">候補: 第1組〜第5組</div>
+      </div>
+
+      <div class="map" id="mainMap">
+        <img class="base" src="seishin全配置.jpeg" alt="全配置" />
+      </div>
+
+
+    </section>
+
+    <section class="card">
+      <div class="hd">
+        <div>
+          <div class="title">絞り込み結果</div>
+          <div class="sub">候補の配置画像を表示</div>
+        </div>
+      </div>
+      <div class="results">
+        <div class="grid" id="resultGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const IMG = {
+      cipherYellow: "未解読暗号機(背景透過)60_63.png",
+      cipherBlue:   "解読中暗号機(背景透過)60_63.png",
+      cipherGray:   "解読済暗号機(背景透過)60_63.png",
+      hatch:        "ハッチ.png",
+      basement:     "地下室.png",
+      groups: {
+        1: "seishin第1組.jpeg",
+        2: "seishin第2組.jpeg",
+        3: "seishin第3組.jpeg",
+        4: "seishin第4組.jpeg",
+        5: "seishin第5組.jpeg",
+      }
+    };
+
+    const CIPHERS = [
+      { name: "強ポ女神", xPct: 38.082192, yPct: 13.256484 },
+      { name: "強ポ小屋", xPct: 58.90411, yPct: 10.806916 },
+      { name: "小屋", xPct: 80.136986, yPct: 24.063401 },
+      { name: "小屋下", xPct: 82.191781, yPct: 54.899135 },
+      { name: "T字", xPct: 80.410959, yPct: 81.556196 },
+      { name: "3枚板", xPct: 65.753425, yPct: 75.648415 },
+      { name: "出窓", xPct: 50.684932, yPct: 63.400576 },
+      { name: "院内2階", xPct: 57.808219, yPct: 48.559078 },
+      { name: "正面", xPct: 34.520548, yPct: 78.386167 },
+      { name: "女神下", xPct: 19.863014, yPct: 68.011527 },
+      { name: "女神", xPct: 22.328767, yPct: 31.268012 }
+    ];
+
+    const GROUP_CIPHER_NAMES = {
+      1: ["強ポ女神", "女神", "女神下", "出窓", "3枚板", "小屋下", "小屋"],
+      2: ["強ポ小屋", "強ポ女神", "女神", "出窓", "正面", "T字", "小屋下"],
+      3: ["強ポ女神", "女神下", "正面", "3枚板", "院内2階", "小屋下", "小屋"],
+      4: ["女神", "正面", "3枚板", "T字", "院内2階", "小屋", "強ポ小屋"],
+      5: ["女神", "女神下", "出窓", "3枚板", "T字", "小屋", "強ポ小屋"],
+    };
+
+    const FILTER_RULES = {
+      "強ポ小屋": { have: [2, 4, 5], none: [1, 3] },
+      "強ポ女神": { have: [1, 2, 3], none: [4, 5] },
+      "女神": { have: [1, 2, 4, 5], none: [3] },
+      "女神下": { have: [1, 3, 5], none: [2, 4] },
+      "正面": { have: [2, 3, 4], none: [1, 5] },
+      "3枚板": { have: [1, 3, 4, 5], none: [2] },
+      "T字": { have: [2, 4, 5], none: [1, 3] },
+      "院内2階": { have: [3, 4], none: [1, 2, 5] },
+      "出窓": { have: [1, 2, 5], none: [3, 4] },
+      "小屋下": { have: [1, 2, 3], none: [4, 5] },
+      "小屋": { have: [1, 3, 4, 5], none: [2] },
+    };
+
+    const HATCHES = [
+      { name: "女神下", xPct: 21.917808, yPct: 51.873199 },
+      { name: "小屋下", xPct: 90.410959, yPct: 47.550432 },
+      { name: "T字", xPct: 79.863014, yPct: 80.403458 }
+    ];
+    const BASEMENTS = [
+      { name: "小屋", xPct: 88.356164, yPct: 24.495677 },
+      { name: "院内", xPct: 40.684932, yPct: 53.314121 }
+    ];
+
+    const cipherState = new Map(CIPHERS.map(c => [c.name, "unknown"]));
+    const hatchState = new Map(HATCHES.map(h => [h.name, "unknown"]));
+    const basementState = new Map(BASEMENTS.map(b => [b.name, "unknown"]));
+
+    const mainMapEl = document.getElementById("mainMap");
+    const resultGridEl = document.getElementById("resultGrid");
+    const constraintSummaryEl = document.getElementById("constraintSummary");
+    const matchSummaryEl = document.getElementById("matchSummary");
+
+    let menuEl = null;
+    function closeMenu(){ if (menuEl){ menuEl.remove(); menuEl = null; } }
+    document.addEventListener("click", closeMenu);
+    window.addEventListener("resize", closeMenu);
+
+    function openMenu({ title, buttons }, clientX, clientY){
+      closeMenu();
+      menuEl = document.createElement("div");
+      menuEl.className = "menu";
+      const btnHtml = buttons.map(b => `
+        <button class="btn ${b.cls || ""}" data-val="${b.val}">${b.text}</button>
+      `).join("");
+      menuEl.innerHTML = `
+        <div class="label">${title}</div>
+        <div class="row">${btnHtml}</div>
+      `;
+      document.body.appendChild(menuEl);
+
+      const pad = 10;
+      const rect = menuEl.getBoundingClientRect();
+      let left = clientX + 12, top = clientY + 12;
+      if (left + rect.width > window.innerWidth - pad) left = window.innerWidth - rect.width - pad;
+      if (top + rect.height > window.innerHeight - pad) top = window.innerHeight - rect.height - pad;
+      menuEl.style.left = left + "px";
+      menuEl.style.top  = top + "px";
+      return menuEl;
+    }
+
+    function cipherImgForState(st){
+      if (st === "decoding") return IMG.cipherBlue;
+      if (st === "done") return IMG.cipherGray;
+      return IMG.cipherYellow;
+    }
+
+    function makeCipherEl({ name, xPct, yPct }, clickable){
+      const d = document.createElement("div");
+      d.className = "cipher";
+      d.dataset.name = name;
+      d.style.left = xPct + "%";
+      d.style.top  = yPct + "%";
+
+      const img = document.createElement("img");
+      img.alt = "暗号機";
+      img.src = cipherImgForState(cipherState.get(name));
+      d.appendChild(img);
+
+      if (cipherState.get(name) === "none") d.classList.add("none");
+
+      if (clickable){
+        d.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const plot = name;
+          const title = `暗号機：${plot}<br><span style="color:var(--muted)">状態を選択</span>`;
+          const buttons = [
+            { text:"未解読", val:"undecoded", cls:"warn" },
+            { text:"解読中", val:"decoding", cls:"primary" },
+            { text:"解読完了", val:"done", cls:"ok" },
+            { text:"暗号機無し", val:"none", cls:"danger" },
+            { text:"未選択", val:"unknown", cls:"ghost" },
+          ];
+          const m = openMenu({ title, buttons }, e.clientX, e.clientY);
+          m.addEventListener("click", (ev) => {
+            const btn = ev.target.closest("button");
+            if (!btn) return;
+            setCipherState(plot, btn.dataset.val);
+            closeMenu();
+          });
+        });
+      } else {
+        d.classList.add("small");
+      }
+      return d;
+    }
+
+    function setCipherState(plotName, newState){
+      cipherState.set(plotName, newState);
+      const el = mainMapEl.querySelector(`.cipher[data-name="${cssEscape(plotName)}"]`);
+      if (el){
+        el.classList.toggle("none", newState === "none");
+        el.querySelector("img").src = cipherImgForState(newState);
+      }
+      updateResults();
+    }
+
+    function makePoiEl(kind, { name, xPct, yPct }){
+      const d = document.createElement("div");
+      d.className = `poi ${kind}`;
+      d.dataset.kind = kind;
+      d.dataset.name = name;
+      d.style.left = xPct + "%";
+      d.style.top  = yPct + "%";
+
+      const img = document.createElement("img");
+      if (kind === "hatch") {
+        img.alt = "ハッチ";
+        img.src = IMG.hatch;
+      } else {
+        img.alt = "地下室";
+        img.src = IMG.basement;
+      }
+      d.appendChild(img);
+
+      d.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const title = `${kind === "hatch" ? "ハッチ" : "地下室"}：${name}<br><span style="color:var(--muted)">状態を選択</span>`;
+        const buttons = [
+          { text:"○", val:"circle", cls:"good" },
+          { text:"×", val:"x", cls:"danger" },
+          { text:"未選択", val:"unknown", cls:"ghost" },
+          { text:"", val:"noop", cls:"ghost" },
+        ];
+        const m = openMenu({ title, buttons }, e.clientX, e.clientY);
+        m.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button");
+          if (!btn) return;
+          const v = btn.dataset.val;
+          if (v === "noop") return;
+          if (kind === "hatch") setHatchState(name, v);
+          else setBasementState(name, v);
+          closeMenu();
+        });
+      });
+
+      return d;
+    }
+
+    function applyPoiVisual(el, st){
+      el.classList.toggle("circle", st === "circle");
+      el.classList.toggle("x", st === "x");
+    }
+
+    function setHatchState(plotName, st){
+      hatchState.set(plotName, st);
+      if (st === "circle") {
+        for (const h of HATCHES) if (h.name !== plotName) hatchState.set(h.name, "x");
+      }
+      for (const h of HATCHES){
+        const el = mainMapEl.querySelector(`.poi.hatch[data-name="${cssEscape(h.name)}"]`);
+        if (el) applyPoiVisual(el, hatchState.get(h.name));
+      }
+      updateResults();
+    }
+
+    function setBasementState(plotName, st){
+      basementState.set(plotName, st);
+      if (st === "circle") {
+        for (const b of BASEMENTS) if (b.name !== plotName) basementState.set(b.name, "x");
+      }
+      for (const b of BASEMENTS){
+        const el = mainMapEl.querySelector(`.poi.basement[data-name="${cssEscape(b.name)}"]`);
+        if (el) applyPoiVisual(el, basementState.get(b.name));
+      }
+      updateResults();
+    }
+
+    function getSelectedPoiName(map){
+      for (const [name, st] of map.entries()) if (st === "circle") return name;
+      return null;
+    }
+
+    for (const c of CIPHERS) mainMapEl.appendChild(makeCipherEl(c, true));
+    for (const h of HATCHES) mainMapEl.appendChild(makePoiEl("hatch", h));
+    for (const b of BASEMENTS) mainMapEl.appendChild(makePoiEl("basement", b));
+
+    function intersect(a, b){
+      const out = new Set();
+      for (const v of a) if (b.has(v)) out.add(v);
+      return out;
+    }
+
+    function groupMatches(gid){
+      let possible = new Set([1,2,3,4,5]);
+      for (const [plot, st] of cipherState.entries()) {
+        if (st === "unknown") continue;
+        const r = FILTER_RULES[plot];
+        if (!r) continue;
+
+        if (st === "undecoded" || st === "decoding" || st === "done") {
+          possible = intersect(possible, new Set(r.have));
+        } else if (st === "none") {
+          possible = intersect(possible, new Set(r.none || []));
+        }
+      }
+      return possible.has(gid);
+    }
+
+    function updateConstraintSummary(){
+      const parts = [];
+      const have = [];
+      const none = [];
+      for (const [plot, st] of cipherState.entries()){
+        if (st === "undecoded" || st === "decoding" || st === "done") have.push(plot);
+        if (st === "none") none.push(plot);
+      }
+      if (have.length) parts.push("暗号機あり(未解読/解読中/完了): " + have.join(" / "));
+      if (none.length) parts.push("暗号機なし: " + none.join(" / "));
+
+      const hatchSel = getSelectedPoiName(hatchState);
+      const baseSel  = getSelectedPoiName(basementState);
+      if (hatchSel) parts.push("ハッチ: " + hatchSel + "（○）");
+      if (baseSel)  parts.push("地下室: " + baseSel + "（○）");
+
+      constraintSummaryEl.textContent = "条件: " + (parts.length ? parts.join("  |  ") : "なし");
+    }
+
+    function makeGroupCard(gid){
+      const card = document.createElement("div");
+      card.className = "thumb";
+      card.dataset.gid = String(gid);
+
+      card.innerHTML = `
+        <div class="cap">
+          <div>第${gid}組</div>
+          <div class="right"></div>
+        </div>
+        <div class="imgwrap">
+          <img class="base" src="${IMG.groups[gid]}" alt="第${gid}組" />
+        </div>
+      `;
+      const wrap = card.querySelector(".imgwrap");
+
+      for (const name of GROUP_CIPHER_NAMES[gid]){
+        const pos = CIPHERS.find(c => c.name === name);
+        if (!pos) continue;
+        const d = document.createElement("div");
+        d.className = "cipher small";
+        d.dataset.name = name;
+        d.style.left = pos.xPct + "%";
+        d.style.top  = pos.yPct + "%";
+
+        const img = document.createElement("img");
+        img.alt = "暗号機";
+        img.src = cipherImgForState(cipherState.get(name));
+        d.appendChild(img);
+
+        if (cipherState.get(name) === "none") d.classList.add("none");
+        wrap.appendChild(d);
+      }
+      return card;
+    }
+
+    function updateGroupOverlays(){
+      const hatchSel = getSelectedPoiName(hatchState);
+      const baseSel  = getSelectedPoiName(basementState);
+
+      for (const card of resultGridEl.querySelectorAll(".thumb")){
+        const wrap = card.querySelector(".imgwrap");
+        wrap.querySelectorAll(".poi").forEach(e => e.remove());
+
+        wrap.querySelectorAll(".cipher").forEach(el => {
+          const name = el.dataset.name;
+          const st = cipherState.get(name);
+          el.classList.toggle("none", st === "none");
+          el.querySelector("img").src = cipherImgForState(st);
+        });
+
+        if (hatchSel){
+          const hPos = HATCHES.find(h => h.name === hatchSel);
+          if (hPos){
+            const h = document.createElement("div");
+            h.className = "poi hatch";
+            h.style.left = hPos.xPct + "%";
+            h.style.top  = hPos.yPct + "%";
+            const img = document.createElement("img");
+            img.alt = "ハッチ";
+            img.src = IMG.hatch;
+            h.appendChild(img);
+            wrap.appendChild(h);
+          }
+        }
+        if (baseSel){
+          const bPos = BASEMENTS.find(b => b.name === baseSel);
+          if (bPos){
+            const b = document.createElement("div");
+            b.className = "poi basement";
+            b.style.left = bPos.xPct + "%";
+            b.style.top  = bPos.yPct + "%";
+            const img = document.createElement("img");
+            img.alt = "地下室";
+            img.src = IMG.basement;
+            b.appendChild(img);
+            wrap.appendChild(b);
+          }
+        }
+      }
+    }
+
+    function updateResults(){
+      updateConstraintSummary();
+
+      const matched = [];
+      for (const gid of [1,2,3,4,5]) if (groupMatches(gid)) matched.push(gid);
+
+      matchSummaryEl.textContent =
+        matched.length === 5 ? "候補: 第1組〜第5組" : ("候補: " + matched.map(n => "第"+n+"組").join(" / "));
+
+      resultGridEl.innerHTML = "";
+
+      if (matched.length === 0){
+        const div = document.createElement("div");
+        div.className = "thumb";
+        div.innerHTML = `
+          <div class="cap"><div>該当なし</div><div class="right"></div></div>
+          <div class="note">
+            条件に合う配置がありません。もう一度選択し直してください。
+          </div>
+        `;
+        resultGridEl.appendChild(div);
+        return;
+      }
+
+      for (const gid of matched) resultGridEl.appendChild(makeGroupCard(gid));
+      updateGroupOverlays();
+    }
+
+    function cssEscape(s){ return String(s).replace(/["\\]/g, "\\$&"); }
+
+    updateResults();
+  </script>
+</body>
+</html>
